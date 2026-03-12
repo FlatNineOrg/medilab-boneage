@@ -19,7 +19,7 @@ env/
 *.swo
 
 # Data
-data/
+/data/
 *.dcm
 *.dicom
 
@@ -27,7 +27,7 @@ data/
 *.ckpt
 *.pt
 *.pth
-models/
+/models/
 outputs/
 evaluation/
 
