@@ -1,0 +1,77 @@
+model:
+  backbone: convnext_tiny
+  pretrained: true
+  pretrained_source: imagenet22k  # imagenet1k, imagenet22k, radimagenet
+  input_size: 512
+  in_channels: 1
+  dense_layers: [256]
+  dropout: 0.2
+  sex_embedding_dim: 32
+  use_sex_input: true
+  aux_sex_output: true
+
+data:
+  data_dir: ./data/rsna
+  image_dir: ./data/rsna/images
+  annotation_file: ./data/rsna/annotation.csv
+  num_workers: 4
+  pin_memory: true
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  seed: 42
+
+augmentation:
+  train:
+    random_rotate: 15
+    random_scale: [0.9, 1.1]
+    horizontal_flip: 0.5
+    brightness_contrast: 0.2
+    gaussian_noise: 0.01
+    coarse_dropout:
+      max_holes: 5
+      max_height: 40
+      max_width: 40
+  val:
+    # Only resize and normalize for validation/test
+
+training:
+  max_epochs: 100
+  precision: "16-mixed"
+  batch_size: 16
+  accumulate_grad_batches: 2
+  gradient_clip_val: 1.0
+  optimizer:
+    name: adamw
+    lr: 1.0e-4
+    weight_decay: 0.05
+    betas: [0.9, 0.999]
+  scheduler:
+    name: cosine_warmup
+    warmup_epochs: 5
+    min_lr: 1.0e-6
+  early_stopping:
+    monitor: val/mae_months
+    patience: 30
+    mode: min
+  seed: 42
+
+inference:
+  tta:
+    enabled: true
+    rotations: [-10, -5, 0, 5, 10]
+    horizontal_flip: true
+  mc_dropout:
+    enabled: true
+    num_samples: 30
+  bias_correction:
+    enabled: true
+  conformal:
+    enabled: true
+    alpha: 0.1  # 90% prediction intervals
+
+logging:
+  project: boneage
+  log_every_n_steps: 10
+  save_top_k: 3
+  monitor: val/mae_months

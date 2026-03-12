@@ -1,0 +1,19 @@
+services:
+  boneage-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - BONEAGE_MODEL_PATH=/app/models/best.ckpt
+    volumes:
+      - ../models:/app/models:ro
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

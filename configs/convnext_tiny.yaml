@@ -1,0 +1,20 @@
+model:
+  backbone: convnext_tiny
+  pretrained: true
+  pretrained_source: imagenet22k
+  input_size: 512
+  in_channels: 1
+  dense_layers: [256]
+  dropout: 0.2
+  sex_embedding_dim: 32
+
+training:
+  max_epochs: 100
+  precision: "16-mixed"
+  batch_size: 16
+  accumulate_grad_batches: 2
+  optimizer:
+    lr: 1.0e-4
+    weight_decay: 0.05
+  scheduler:
+    warmup_epochs: 5

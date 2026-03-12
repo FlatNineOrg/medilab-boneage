@@ -1,0 +1,20 @@
+model:
+  backbone: vit_small_patch16_224
+  pretrained: true
+  pretrained_source: imagenet22k
+  input_size: 384
+  in_channels: 1
+  dense_layers: [256]
+  dropout: 0.2
+  sex_embedding_dim: 32
+
+training:
+  max_epochs: 100
+  precision: "16-mixed"
+  batch_size: 12
+  accumulate_grad_batches: 3
+  optimizer:
+    lr: 5.0e-5
+    weight_decay: 0.05
+  scheduler:
+    warmup_epochs: 10
